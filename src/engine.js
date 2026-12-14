@@ -405,10 +405,13 @@
     }
 
     function applySettings() {
+      var wide = settings.mode !== 'focus';
+      var ls = wide ? settings.letterSpacing : Math.min(settings.letterSpacing, 0.02);
+      var ws = wide ? settings.wordSpacing : Math.min(settings.wordSpacing, 0.04);
       host.style.setProperty('--rw-size', settings.fontSize + 'px');
       host.style.setProperty('--rw-lh', String(settings.lineHeight));
-      host.style.setProperty('--rw-ls', settings.letterSpacing + 'em');
-      host.style.setProperty('--rw-ws', settings.wordSpacing + 'em');
+      host.style.setProperty('--rw-ls', ls + 'em');
+      host.style.setProperty('--rw-ws', ws + 'em');
       host.style.setProperty('--rw-measure', settings.measure + 'ch');
       syncDim();
     }
@@ -582,7 +585,9 @@
       var blocks = article.querySelectorAll('.blk');
       if (!blocks.length) return;
       var top = scrollerTop();
-      var line = top + (variant === 'inline' ? 240 : Math.max(120, (scroller.clientHeight || win.innerHeight) * 0.38));
+      var line = variant === 'inline'
+        ? Math.max(120, (win.innerHeight || 560) * 0.42)
+        : top + Math.max(120, (scroller.clientHeight || win.innerHeight) * 0.38);
       var bestNode = null, bestDist = Infinity;
       for (var i = 0; i < blocks.length; i++) {
         var rect = blocks[i].getBoundingClientRect();
@@ -621,6 +626,7 @@
     var scrollTarget = variant === 'inline' ? win : scroller;
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     win.addEventListener('resize', onScroll);
+    win.addEventListener('load', onScroll);
 
     function onKey(event) {
       if (event.key === 'Escape' && opts.onClose) { event.preventDefault(); opts.onClose(); return; }
@@ -655,6 +661,10 @@
     syncTheme();
     setMode(settings.mode);
     updateProgress();
+    win.requestAnimationFrame(function () { updateFocus(); updateProgress(); });
+    if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
+      doc.fonts.ready.then(function () { updateFocus(); updateProgress(); });
+    }
     return instance;
   }
 
