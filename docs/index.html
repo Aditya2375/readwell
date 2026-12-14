@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readwell - a reader for dyslexic and ADHD readers</title>
+<meta name="description" content="Readwell is a browser extension that reflows any web page for dyslexic and ADHD readers, with read-aloud. Try the live demo on this page.">
+<meta property="og:title" content="Readwell">
+<meta property="og:description" content="A browser extension that reflows any page for dyslexic and ADHD readers, with read-aloud.">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="sr" href="#demo">Skip to the demo</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="icon.png" alt="">Readwell</a>
+    <nav class="nav">
+      <a href="#demo">Demo</a>
+      <a href="#does">What it does</a>
+      <a href="#how">How it works</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a class="head-cta" href="https://github.com/Aditya2375/readwell">Get the extension</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap grid">
+      <div>
+        <p class="eyebrow">Ryze Hacks 2026 &middot; Accessible Education</p>
+        <h1>Any page,<br>your way.</h1>
+        <p class="lede">Readwell is a browser extension that reflows a web page for dyslexic and ADHD readers, and reads it out loud when you want it to. It runs on the page you are already on, keeps nothing, and answers to one keyboard shortcut.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#demo">Try the live demo</a>
+          <a class="btn btn-ghost" href="https://github.com/Aditya2375/readwell">Read the source</a>
+        </div>
+        <div class="meta">
+          <span><i class="dot"></i>No account, no server</span>
+          <span><i class="dot"></i>MIT licensed</span>
+          <span><i class="dot"></i>Chrome and Edge 116+</span>
+        </div>
+      </div>
+
+      <div class="specimen" aria-label="Before and after">
+        <p class="label">The page as it was written</p>
+        <p class="before">The rain does not fall evenly. A depression that forms over the Bay of Bengal can carry more water than a week of ordinary showers, and where it makes landfall decides whether Bengal floods or the Deccan stays dry.</p>
+        <p class="label">The same paragraph, reflowed</p>
+        <p class="after">The rain does not fall evenly. A depression that forms over the Bay of Bengal can carry more water than a week of ordinary showers, and <em>where it makes landfall decides whether Bengal floods or the Deccan stays dry.</em></p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="section" id="demo">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Live demo</p>
+          <h2>The same article, four ways.</h2>
+          <p>This is a mock news page, built the way a lot of them still are: justified serif, tight leading, a sidebar, an ad, a cookie banner. Switch modes and watch what the reader does with it. Nothing is uploaded, and it all runs in this tab.</p>
+        </div>
+      </div>
+
+      <div class="demo-controls">
+        <div class="seg" role="group" aria-label="Demo mode">
+          <button type="button" data-demo-mode="original">Original</button>
+          <button type="button" data-demo-mode="dyslexia">Dyslexia</button>
+          <button type="button" data-demo-mode="focus">Focus</button>
+          <button type="button" data-demo-mode="both">Both</button>
+        </div>
+        <label class="control">Text size
+          <input type="range" id="size" min="16" max="28" step="1" value="19" aria-label="Text size">
+          <output id="sizeOut">19px</output>
+        </label>
+        <button class="btn btn-ghost" type="button" id="speak">Read aloud</button>
+      </div>
+
+      <div class="frame-shell">
+        <div class="chrome"><i></i><i></i><i></i><span class="url">themorningledger.in/science/monsoon-forty-day-forecast</span></div>
+        <iframe id="frame" title="Demo article" sandbox="allow-same-origin allow-scripts"></iframe>
+      </div>
+      <p class="demo-note">Focus mode follows your scroll: the paragraph you are on stays sharp and the rest fades back. Read aloud highlights the sentence it is speaking. Use the text size slider in either mode.</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="section" id="does">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">What it does</p>
+          <h2>Two reading modes and a voice.</h2>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <span class="kicker">Dyslexia mode</span>
+          <h3>Text that holds still</h3>
+          <p>Atkinson Hyperlegible, extra letter and word spacing, 1.85 line height, left aligned with no justification, and a measure that stays near 62 characters however wide the window is. Images keep their alt text as captions.</p>
+        </div>
+        <div class="col">
+          <span class="kicker">Focus mode</span>
+          <h3>One paragraph at a time</h3>
+          <p>Long paragraphs are split into chunks of about two sentences. Everything except the paragraph crossing the reading line fades to 28 percent, so the page stops asking for attention it does not need. The reader follows your scroll.</p>
+        </div>
+        <div class="col">
+          <span class="kicker">Read aloud</span>
+          <h3>A voice with a highlight</h3>
+          <p>The system voice reads sentence by sentence and marks the sentence it is on. Rate is adjustable, pause and resume pick up where they left off, and the speech stops the moment you close the reader.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2>Four pieces, no build step.</h2>
+          <p>Plain JavaScript and one CSS string. There is no framework, no bundler and no network call after install, which is also why it can run on any page without slowing it down.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="n">01</span>
+          <div>
+            <h3>Finding the article</h3>
+            <p>The script clones the document, removes navigation, headers, footers, sidebars, forms and anything marked <code>aria-hidden</code>, then scores every container by the amount of paragraph text inside it minus the share of that text sitting in links. The highest score wins.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="n">02</span>
+          <div>
+            <h3>Rebuilding it</h3>
+            <p>Blocks come out in reading order and are rendered inside a shadow root, so no rule from the page can reach the reader and no rule from the reader can leak back. Every sentence is wrapped in a span, which is what makes highlighting and chunking possible.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="n">03</span>
+          <div>
+            <h3>Keeping your place</h3>
+            <p>On scroll, the paragraph that crosses the reading line gets a class and the rest of the article drops back. The handler runs through <code>requestAnimationFrame</code>, so it fires once per frame instead of once per scroll event.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="n">04</span>
+          <div>
+            <h3>Speaking it</h3>
+            <p>Speech uses the browser's own <code>SpeechSynthesis</code>, one utterance per sentence. When an utterance ends the next one is queued, so pause, resume and the highlight stay in step without a timer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="section" id="install">
+    <div class="wrap install">
+      <div>
+        <p class="eyebrow">Install</p>
+        <h2 style="margin-bottom:26px">Three steps, two minutes.</h2>
+        <ol class="install-list">
+          <li><strong>Download the zip.</strong> Grab it from the repository and unzip it anywhere you can find again.</li>
+          <li><strong>Load it once.</strong> Open <code>chrome://extensions</code>, turn on Developer mode, click Load unpacked and pick the unzipped folder.</li>
+          <li><strong>Use it.</strong> Open any article and press <code>Alt</code> + <code>R</code>, or click the Readwell icon to pick a mode and text size.</li>
+        </ol>
+        <p style="margin-top:6px"><a class="btn btn-primary" href="https://github.com/Aditya2375/readwell/archive/refs/heads/main.zip">Download the extension</a></p>
+      </div>
+      <div class="side-card">
+        <h3>What it does not do</h3>
+        <ul>
+          <li>It does not read your browsing history or send anything anywhere. There is no server to send it to.</li>
+          <li>It cannot reflow a page whose text is drawn inside a canvas, or an article hidden behind a paywall script.</li>
+          <li>It does not change the page for anyone else, and turning it off puts everything back.</li>
+        </ul>
+        <h3 style="margin-top:20px">What it stores</h3>
+        <ul>
+          <li>Your mode, text size, spacing and theme, in <code>chrome.storage.sync</code>.</li>
+          <li>The sites you asked it to open on by itself.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Readwell &middot; MIT License &middot; 2026</span>
+    <span class="links">
+      <a href="https://github.com/Aditya2375/readwell">GitHub</a>
+      <a href="https://github.com/Aditya2375/readwell/blob/main/README.md">README</a>
+      <a href="https://github.com/Aditya2375/readwell/blob/main/LICENSE">License</a>
+    </span>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
