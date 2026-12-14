@@ -60,12 +60,17 @@
     el.site.checked = state.enabled;
   }
 
+  var writeTimer = 0;
+
   function apply(patch) {
     send({ type: 'readwell:apply', settings: patch });
     chrome.storage.sync.get({ settings: null }, function (res) {
       var next = Object.assign({}, defaults(), res.settings || {}, patch);
-      chrome.storage.sync.set({ settings: next });
       paint(next);
+      clearTimeout(writeTimer);
+      writeTimer = setTimeout(function () {
+        chrome.storage.sync.set({ settings: next });
+      }, 500);
     });
   }
 
@@ -86,7 +91,10 @@
     paint(settings);
 
     var url = '';
-    try { url = new URL(tab.url).hostname; } catch (error) { url = ''; }
+    try {
+      var parsed = new URL(tab.url);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') url = parsed.hostname;
+    } catch (error) { url = ''; }
     if (!url) {
       unavailable('Readwell cannot run on browser pages. Open a normal website to use it.');
       return;

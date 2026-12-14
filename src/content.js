@@ -26,9 +26,14 @@
     });
   }
 
+  var saveTimer = 0;
+
   function saveSettings(next) {
     settings = Object.assign({}, settings, next || {});
-    chrome.storage.sync.set({ settings: settings });
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      chrome.storage.sync.set({ settings: settings });
+    }, 500);
   }
 
   function toast(message) {
