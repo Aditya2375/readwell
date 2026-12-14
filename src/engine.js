@@ -590,11 +590,21 @@
         : top + Math.max(120, (scroller.clientHeight || win.innerHeight) * 0.38);
       var bestNode = null, bestDist = Infinity;
       for (var i = 0; i < blocks.length; i++) {
-        var rect = blocks[i].getBoundingClientRect();
+        var node = blocks[i];
+        if (/^H[1-6]$/.test(node.tagName)) continue;
+        if (node.textContent.trim().length < 40) continue;
+        var rect = node.getBoundingClientRect();
         if (rect.bottom < top) continue;
         var dist = Math.abs(rect.top - line);
         if (rect.top <= line && rect.bottom >= line) { dist = 0; }
-        if (dist < bestDist) { bestDist = dist; bestNode = blocks[i]; }
+        if (dist < bestDist) { bestDist = dist; bestNode = node; }
+      }
+      if (!bestNode) {
+        for (var j = 0; j < blocks.length; j++) {
+          if (/^H[1-6]$/.test(blocks[j].tagName)) continue;
+          bestNode = blocks[j];
+          break;
+        }
       }
       if (!bestNode) return;
       var current = article.querySelector('.blk.is-focus');
