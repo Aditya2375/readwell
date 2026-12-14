@@ -592,7 +592,7 @@
       for (var i = 0; i < blocks.length; i++) {
         var node = blocks[i];
         if (/^H[1-6]$/.test(node.tagName)) continue;
-        if (node.textContent.trim().length < 40) continue;
+        if (node.textContent.trim().length < 80) continue;
         var rect = node.getBoundingClientRect();
         if (rect.bottom < top) continue;
         var dist = Math.abs(rect.top - line);
