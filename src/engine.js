@@ -192,10 +192,27 @@
     for (var b = 0; b < blocks.length; b++) chars += (blocks[b].text || '').length;
     if (chars < 80) return null;
 
+    // The headline usually sits inside the article, but a site masthead is also an h1,
+    // so look in the article first and only then fall back to the page.
     var title = '';
-    var h1 = doc.querySelector('h1');
-    if (h1) title = cleanText(h1);
+    var headingIndex = -1;
+    for (var h = 0; h < blocks.length && h < 4; h++) {
+      if (/^h[1-3]$/.test(blocks[h].tag) && blocks[h].text.length > 12) {
+        title = blocks[h].text;
+        headingIndex = h;
+        break;
+      }
+    }
+    if (!title) {
+      var h1 = container.querySelector ? container.querySelector('h1') : null;
+      if (!h1) h1 = doc.querySelector('h1');
+      if (h1) title = cleanText(h1);
+    }
     if (!title && doc.title) title = doc.title.split(/[|\u2013\u2014]/)[0].trim();
+
+    // A kicker or label above the headline reads wrong once the headline is the first block.
+    if (headingIndex > 0) blocks.splice(0, 0, blocks.splice(headingIndex, 1)[0]);
+
     return { title: title, blocks: blocks, chars: chars };
   }
 
@@ -384,6 +401,7 @@
     var docWrap = make(doc, 'div', 'doc');
     var article = make(doc, 'article', 'article');
     article.setAttribute('aria-label', 'Reader view');
+    article.tabIndex = -1;
     docWrap.appendChild(article);
     scroller.appendChild(docWrap);
     app.appendChild(scroller);
@@ -649,6 +667,7 @@
 
     var instance = {
       element: host,
+      focus: function () { try { article.focus({ preventScroll: true }); } catch (e) { article.focus(); } },
       setMode: setMode,
       setSettings: function (next) {
         settings = assign(settings, next || {});

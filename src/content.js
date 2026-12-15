@@ -12,6 +12,7 @@
   var settings = null;
   var sites = {};
   var toastTimer = 0;
+  var lastFocus = null;
 
   var fonts = {
     regular: chrome.runtime.getURL('fonts/AtkinsonHyperlegible-Regular.woff2'),
@@ -77,8 +78,15 @@
     });
     document.documentElement.appendChild(instance.element);
     instance.element.setAttribute('data-readwell', '1');
+    instance.element.setAttribute('role', 'dialog');
+    instance.element.setAttribute('aria-modal', 'true');
+    instance.element.setAttribute('aria-label', 'Readwell reader');
     document.documentElement.style.overflow = 'hidden';
+    // Keep the page behind the reader out of the tab order and off the screen reader.
+    document.body.inert = true;
+    lastFocus = document.activeElement;
     window.__readwellScroll = { x: scrollX, y: scrollY };
+    if (instance.focus) instance.focus();
     return true;
   }
 
@@ -87,8 +95,13 @@
     instance.destroy();
     instance = null;
     document.documentElement.style.overflow = '';
+    document.body.inert = false;
     var saved = window.__readwellScroll;
     if (saved) window.scrollTo(saved.x, saved.y);
+    if (lastFocus && lastFocus.focus) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (error) { lastFocus.focus(); }
+    }
+    lastFocus = null;
   }
 
   function toggle() {
@@ -128,6 +141,11 @@
   });
 
   document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && instance) {
+      event.preventDefault();
+      close();
+      return;
+    }
     if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'r' || event.key === 'R')) {
       event.preventDefault();
       withState(function () { toggle(); });

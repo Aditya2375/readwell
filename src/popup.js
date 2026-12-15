@@ -90,19 +90,11 @@
     var settings = Object.assign({}, defaults(), stored.settings || {});
     paint(settings);
 
-    var url = '';
-    try {
-      var parsed = new URL(tab.url);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') url = parsed.hostname;
-    } catch (error) { url = ''; }
-    if (!url) {
-      unavailable('Readwell cannot run on browser pages. Open a normal website to use it.');
-      return;
-    }
-
+    // Ask the page itself rather than reading tab.url: the address is hidden from the
+    // popup unless the extension holds the tabs permission, and the page always knows it.
     var reply = await send({ type: 'readwell:status' });
     if (!reply) {
-      unavailable('Reload this page once, then open Readwell again.');
+      unavailable('Readwell cannot run on this page. Open a normal website, or reload the page and try again.');
       return;
     }
     state.reachable = true;
@@ -122,7 +114,7 @@
     button.addEventListener('click', function () {
       apply({ mode: button.dataset.mode });
       if (state.reachable && !state.open) send({ type: 'readwell:open' }).then(function (reply) {
-        if (reply) state.open = reply.open;
+        if (reply) { state.open = reply.open; paint(); }
       });
     });
   });
